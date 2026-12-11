@@ -355,3 +355,61 @@
     padding: 18px 14px;
   }
 }
+
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 650px;
+  margin-top: 25px;
+}
+
+.report-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #444;
+  margin-top: 8px;
+}
+
+.report-form input,
+.report-form textarea,
+.report-form select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e5d5dc;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.report-form input:focus,
+.report-form textarea:focus,
+.report-form select:focus {
+  border-color: #b51f59;
+  box-shadow: 0 0 0 3px #fbeaf1;
+}
+
+.report-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.report-form button {
+  margin-top: 15px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #b51f59;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.report-form button:hover {
+  background: #941747;
+}

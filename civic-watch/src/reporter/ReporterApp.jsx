@@ -157,7 +157,57 @@ function ReporterDashboard() {
   );
 }
 
+
 function CreateReport() {
+  const [formData, setFormData] = useState({
+    namaPelapor: "",
+    namaFasilitas: "",
+    lokasi: "",
+    jenisFasilitas: "",
+    deskripsi: "",
+    tingkatKerusakan: ""
+  });
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    try {
+      const response = await fetch("http://localhost:8080/api/reports", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          ...formData,
+          tingkatKerusakan: Number(formData.tingkatKerusakan)
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Gagal mengirim laporan.");
+      }
+
+      alert("Laporan berhasil dikirim!");
+
+      setFormData({
+        namaPelapor: "",
+        namaFasilitas: "",
+        lokasi: "",
+        jenisFasilitas: "",
+        deskripsi: "",
+        tingkatKerusakan: ""
+      });
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
   return (
     <div className="reporter-content">
       <section className="reporter-panel">
@@ -165,10 +215,41 @@ function CreateReport() {
         <p className="reporter-description">
           Lengkapi informasi kerusakan fasilitas umum di bawah ini.
         </p>
-        <div className="reporter-empty">
-          <FilePlus2 size={35} />
-          <p>Form laporan akan ditambahkan pada langkah berikutnya.</p>
-        </div>
+
+        <form className="report-form" onSubmit={handleSubmit}>
+          <label>Nama Pelapor</label>
+          <input name="namaPelapor" value={formData.namaPelapor}
+            onChange={handleChange} placeholder="Masukkan nama" required />
+
+          <label>Nama Fasilitas</label>
+          <input name="namaFasilitas" value={formData.namaFasilitas}
+            onChange={handleChange} placeholder="Contoh: Lampu Jalan" required />
+
+          <label>Lokasi</label>
+          <input name="lokasi" value={formData.lokasi}
+            onChange={handleChange} placeholder="Masukkan lokasi" required />
+
+          <label>Jenis Fasilitas</label>
+          <input name="jenisFasilitas" value={formData.jenisFasilitas}
+            onChange={handleChange} placeholder="Contoh: Penerangan Jalan" required />
+
+          <label>Deskripsi Kerusakan</label>
+          <textarea name="deskripsi" value={formData.deskripsi}
+            onChange={handleChange} placeholder="Jelaskan kerusakan..." required />
+
+          <label>Tingkat Kerusakan</label>
+          <select name="tingkatKerusakan" value={formData.tingkatKerusakan}
+            onChange={handleChange} required>
+            <option value="">Pilih tingkat kerusakan</option>
+            <option value="1">1 - Sangat Ringan</option>
+            <option value="2">2 - Ringan</option>
+            <option value="3">3 - Sedang</option>
+            <option value="4">4 - Berat</option>
+            <option value="5">5 - Sangat Berat</option>
+          </select>
+
+          <button type="submit">Kirim Laporan</button>
+        </form>
       </section>
     </div>
   );
