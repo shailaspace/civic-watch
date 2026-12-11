@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.civicwatch.model.DamageReport;
 import com.civicwatch.service.ReportService;
-import com.civicwatch.service.ReportValidator;
 
 @RestController
 @RequestMapping("/api/reports")
@@ -16,8 +15,8 @@ public class ReportController {
 
     private final ReportService reportService;
 
-    public ReportController() {
-        this.reportService = new ReportService(new ReportValidator());
+    public ReportController(ReportService reportService){
+        this.reportService = reportService;
     }
 
     @GetMapping
