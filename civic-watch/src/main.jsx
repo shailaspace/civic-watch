@@ -7,6 +7,8 @@ import {
   CalendarDays, MapPin, UserRound, AlertCircle, Menu
 } from "lucide-react";
 import "./style.css";
+import ReporterApp from "./reporter/ReporterApp";
+import Login from "./Login";
 
 const NAV = [
   ["dashboard", "Dashboard", LayoutDashboard],
@@ -41,7 +43,7 @@ const statusClass = s => s === "Selesai" ? "done" : s === "Diproses" || s === "D
 const priority = score => score >= 80 ? "Tinggi" : score >= 50 ? "Sedang" : "Rendah";
 const dateLabel = "Data hingga 27 Nov 2026";
 
-function App() {
+function AdminApp({ onLogout }) {
   const [page, setPage] = useState("dashboard");
   const [reports, setReports] = useState(initialReports);
   const [selectedId, setSelectedId] = useState("LPR-0021");
@@ -94,7 +96,7 @@ function App() {
     <aside className={`sidebar ${mobileNav?"open":""}`}>
       <div className="brand"><span className="brand-mark">!</span><span>LAPOR!</span></div>
       <nav>{NAV.map(([id,label,Icon])=><button key={id} className={`nav-link ${page===id || (page==="detail"&&id==="reports")?"active":""}`} onClick={()=>go(id)}><Icon size={17}/><span>{label}</span></button>)}</nav>
-      <button className="logout" onClick={()=>alert("Anda keluar dari halaman admin.")}><LogOut size={17}/> Keluar</button>
+      <button className="logout" onClick={onLogout}><LogOut size={17}/> Keluar</button>
     </aside>
     <main className="main">
       <header className="topbar">
@@ -155,5 +157,31 @@ function StatisticsPage({reports,completed,processing,waiting}){
  const cats=[["Fasilitas Umum",6],["Bangunan",3],["Penerangan",2],["Air",1]];
  return <><div className="year-row"><select><option>Tahun 2026</option></select><span>{dateLabel}</span></div><div className="stats-grid"><StatCard label="Laporan" value="12" tone="pink"/><StatCard label="Selesai" value="8" tone="green"/><StatCard label="Diproses" value="3" tone="deep"/></div><div className="chart-grid"><section className="panel chart-panel"><h3>Laporan per Bulan</h3><p className="muted">Jumlah laporan masuk · Januari–November 2026</p><div className="bar-chart">{months.map((m,i)=><div className="bar-col" key={m}><b>{counts[i]||""}</b><div className="bar-track"><span style={{height:`${counts[i]*25}%`}}/></div><small>{m}</small></div>)}</div></section><section className="panel status-chart"><h3>Status Laporan</h3>{[["Selesai",8,"green"],["Diproses",3,"pink"],["Menunggu",1,"gray"]].map(([n,v,c])=><div className="progress-item" key={n}><div><span>{n}</span><b>{v}</b></div><div className="progress-track"><span className={c} style={{width:`${v/12*100}%`}}/></div></div>)}</section></div><section className="panel category-panel"><h3>Laporan per Kategori</h3><div className="category-grid">{cats.map(([n,v])=><div key={n}><span>{n}</span><b>{v}</b><div className="progress-track"><span className="pink" style={{width:`${v/6*100}%`}}/></div></div>)}</div></section></>;
 }
+
+
+function App() {
+  const [role, setRole] = useState(null);
+
+  function handleLogin(email, password) {
+    if (email === "admin@lapor.com") {
+      setRole("admin");
+    } else if (email === "pelapor@lapor.com") {
+      setRole("reporter");
+    } else {
+      alert("Akun tidak ditemukan.");
+    }
+  }
+
+  if (role === "admin") {
+    return <AdminApp onLogout={() => setRole(null)} />;
+  }
+
+  if (role === "reporter") {
+    return <ReporterApp onLogout={() => setRole(null)} />;
+  }
+
+  return <Login onLogin={handleLogin} />;
+}
+
 
 createRoot(document.getElementById("root")).render(<App/>);

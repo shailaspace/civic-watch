@@ -1,0 +1,211 @@
+
+import React, { useState } from "react";
+import {
+  LayoutDashboard,
+  FilePlus2,
+  ClipboardList,
+  UserRound,
+  LogOut,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  Menu,
+  X
+} from "lucide-react";
+
+export default function ReporterApp({ onLogout }) {
+  const [page, setPage] = useState("dashboard");
+  const [mobileMenu, setMobileMenu] = useState(false);
+
+  const navigation = [
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "create", label: "Buat Laporan", icon: FilePlus2 },
+    { id: "reports", label: "Laporan Saya", icon: ClipboardList },
+    { id: "profile", label: "Profil", icon: UserRound },
+  ];
+
+  return (
+    <div className="reporter-shell">
+      <aside className={`reporter-sidebar ${mobileMenu ? "open" : ""}`}>
+        <div className="reporter-brand">
+          <span className="reporter-brand-icon">!</span>
+          <span>LAPOR!</span>
+        </div>
+
+        <div className="reporter-menu-label">MENU UTAMA</div>
+
+        <nav className="reporter-nav">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.id}
+                className={`reporter-nav-link ${
+                  page === item.id ? "active" : ""
+                }`}
+                onClick={() => {
+                  setPage(item.id);
+                  setMobileMenu(false);
+                }}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <button className="reporter-logout" onClick={onLogout}>
+          <LogOut size={18} />
+          <span>Keluar</span>
+        </button>
+      </aside>
+
+      <main className="reporter-main">
+        <header className="reporter-header">
+          <button
+            className="reporter-mobile-menu"
+            onClick={() => setMobileMenu(!mobileMenu)}
+          >
+            {mobileMenu ? <X /> : <Menu />}
+          </button>
+
+          <div>
+            <h1>
+              {navigation.find((item) => item.id === page)?.label}
+            </h1>
+            <p>Portal Pelaporan Kerusakan Fasilitas Umum</p>
+          </div>
+
+          <div className="reporter-account">
+            <div className="reporter-avatar">P</div>
+            <span>Nama Pelapor</span>
+          </div>
+        </header>
+
+        {page === "dashboard" && <ReporterDashboard />}
+        {page === "create" && <CreateReport />}
+        {page === "reports" && <MyReports />}
+        {page === "profile" && <ReporterProfile />}
+      </main>
+    </div>
+  );
+}
+
+function ReporterDashboard() {
+  return (
+    <div className="reporter-content">
+      <section className="reporter-welcome">
+        <div>
+          <h2>Halo, Nama Pelapor! 👋</h2>
+          <p>
+            Terima kasih telah berpartisipasi menjaga fasilitas umum.
+            Mari bersama menciptakan lingkungan yang lebih baik.
+          </p>
+        </div>
+
+        <div className="reporter-welcome-icon">!</div>
+      </section>
+
+      <section className="reporter-stats">
+        <div className="reporter-stat-card">
+          <div className="reporter-stat-icon pink-bg">
+            <ClipboardList />
+          </div>
+          <div>
+            <p>Total Laporan</p>
+            <h2>3</h2>
+          </div>
+        </div>
+
+        <div className="reporter-stat-card">
+          <div className="reporter-stat-icon green-bg">
+            <CheckCircle2 />
+          </div>
+          <div>
+            <p>Laporan Selesai</p>
+            <h2>1</h2>
+          </div>
+        </div>
+
+        <div className="reporter-stat-card">
+          <div className="reporter-stat-icon orange-bg">
+            <Clock />
+          </div>
+          <div>
+            <p>Dalam Proses</p>
+            <h2>2</h2>
+          </div>
+        </div>
+      </section>
+
+      <section className="reporter-panel">
+        <div className="reporter-panel-heading">
+          <div>
+            <h3>Laporan Terbaru</h3>
+            <p>Daftar laporan kerusakan yang telah kamu kirim.</p>
+          </div>
+        </div>
+
+        <div className="reporter-empty">
+          <ClipboardList size={35} />
+          <p>Belum ada data laporan yang ditampilkan.</p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function CreateReport() {
+  return (
+    <div className="reporter-content">
+      <section className="reporter-panel">
+        <h3>Buat Laporan Kerusakan</h3>
+        <p className="reporter-description">
+          Lengkapi informasi kerusakan fasilitas umum di bawah ini.
+        </p>
+        <div className="reporter-empty">
+          <FilePlus2 size={35} />
+          <p>Form laporan akan ditambahkan pada langkah berikutnya.</p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function MyReports() {
+  return (
+    <div className="reporter-content">
+      <section className="reporter-panel">
+        <h3>Laporan Saya</h3>
+        <p className="reporter-description">
+          Pantau status laporan kerusakan yang telah kamu kirim.
+        </p>
+        <div className="reporter-empty">
+          <ClipboardList size={35} />
+          <p>Data laporan akan ditampilkan di sini.</p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ReporterProfile() {
+  return (
+    <div className="reporter-content">
+      <section className="reporter-panel">
+        <h3>Profil Saya</h3>
+        <p className="reporter-description">
+          Informasi akun pelapor.
+        </p>
+        <div className="reporter-empty">
+          <UserRound size={35} />
+          <p>Informasi profil akan ditambahkan pada langkah berikutnya.</p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+import "./reporter.css";
