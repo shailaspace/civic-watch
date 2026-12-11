@@ -7,7 +7,7 @@ import com.civicwatch.model.User;
 import com.civicwatch.service.AuthService;
 import com.civicwatch.service.ReportManagementService;
 import com.civicwatch.service.ReportService;
-
+import com.civicwatch.service.ReportValidator;
 public class App {
 
     public static void main(String[] args) {
@@ -43,8 +43,10 @@ System.out.println("Role Admin: " + admin.getRole());
                     "Lampu jalan mati",
                     5);
 
-            ReportService reportService = new ReportService();
+            ReportService reportService =
+                            new ReportService(new ReportValidator());
             reportService.addReport(report);
+            //validasi laporan dilakukan oleh reportvalidator yap
             DamageReport report2 = new DamageReport(
                 "L002",
                 reporter,
