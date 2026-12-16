@@ -1,3 +1,4 @@
+
 package com.civicwatch.controller;
 
 import java.util.List;
@@ -11,12 +12,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.civicwatch.entity.DamageReportEntity;
 import com.civicwatch.model.DamageReport;
 import com.civicwatch.model.Facility;
 import com.civicwatch.model.Reporter;
 import com.civicwatch.service.ReportService;
-@CrossOrigin(origins = "http://localhost:5173")
 
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/reports")
 public class ReportController {
@@ -28,12 +30,13 @@ public class ReportController {
     }
 
     @GetMapping
-    public List<DamageReport> getAllReports() {
+    public List<DamageReportEntity> getAllReports() {
         return reportService.getAllReports();
     }
 
     @PostMapping
-    public DamageReport createReport(@RequestBody CreateReportRequest request) {
+    public DamageReportEntity createReport(
+            @RequestBody CreateReportRequest request) {
 
         Reporter reporter = new Reporter(
                 "R001",
@@ -59,12 +62,14 @@ public class ReportController {
 
         try {
             reportService.addReport(report);
-            return report;
+
+            return reportService.findReportById(report.getId());
+
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, e.getMessage()
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
             );
         }
-
     }
 }

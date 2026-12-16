@@ -3,6 +3,7 @@ C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\CivicWatc
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\CreateReportRequest.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\HomeController.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\ReportController.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\entity\DamageReportEntity.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\Admin.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\DamageReport.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\Facility.java
@@ -10,6 +11,7 @@ C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\Pri
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\Reporter.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\StatusLog.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\User.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\repository\DamageReportRepository.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\service\AuthService.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\service\ReportManagementService.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\service\ReportService.java

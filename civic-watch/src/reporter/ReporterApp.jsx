@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   FilePlus2,
@@ -255,7 +255,30 @@ function CreateReport() {
   );
 }
 
+
 function MyReports() {
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/api/reports")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data laporan.");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setReports(data);
+      })
+      .catch((error) => {
+        console.error(error);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
   return (
     <div className="reporter-content">
       <section className="reporter-panel">
@@ -263,14 +286,33 @@ function MyReports() {
         <p className="reporter-description">
           Pantau status laporan kerusakan yang telah kamu kirim.
         </p>
-        <div className="reporter-empty">
-          <ClipboardList size={35} />
-          <p>Data laporan akan ditampilkan di sini.</p>
-        </div>
+
+        {loading ? (
+          <p>Memuat laporan...</p>
+        ) : reports.length === 0 ? (
+          <div className="reporter-empty">
+            <ClipboardList size={35} />
+            <p>Belum ada laporan.</p>
+          </div>
+        ) : (
+          reports.map((report) => (
+            <div className="reporter-stat-card" key={report.id}>
+              <div>
+                <h3>{report.facility.nama}</h3>
+                <p>{report.facility.lokasi}</p>
+                <p>{report.deskripsi}</p>
+                <p>Tingkat kerusakan: {report.tingkatKerusakan}</p>
+                <p>Status: {report.status}</p>
+                <small>ID: {report.id}</small>
+              </div>
+            </div>
+          ))
+        )}
       </section>
     </div>
   );
 }
+
 
 function ReporterProfile() {
   return (
