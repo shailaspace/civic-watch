@@ -23,4 +23,5 @@ com\civicwatch\service\AdminAccountInitializer.class
 com\civicwatch\App.class
 com\civicwatch\controller\AuthResponse.class
 com\civicwatch\controller\AuthRequest.class
+com\civicwatch\config\PasswordConfig.class
 com\civicwatch\service\AuthService.class
