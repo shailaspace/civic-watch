@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import com.civicwatch.entity.DamageReportEntity;
 import com.civicwatch.model.DamageReport;
 import com.civicwatch.model.Facility;
@@ -72,4 +73,19 @@ public class ReportController {
             );
         }
     }
+
+    @PatchMapping("/{id}/status")
+    public DamageReportEntity updateStatus(
+        @PathVariable String id,
+        @RequestBody UpdateStatusRequest request) {
+
+    try {
+        return reportService.updateStatus(id, request.getStatus());
+    } catch (IllegalArgumentException e) {
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                e.getMessage()
+        );
+    }
+}
 }

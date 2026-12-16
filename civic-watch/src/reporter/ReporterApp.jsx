@@ -256,6 +256,7 @@ function CreateReport() {
 }
 
 
+
 function MyReports() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -298,8 +299,8 @@ function MyReports() {
           reports.map((report) => (
             <div className="reporter-stat-card" key={report.id}>
               <div>
-                <h3>{report.facility.nama}</h3>
-                <p>{report.facility.lokasi}</p>
+                <h3>{report.namaFasilitas}</h3>
+                <p>{report.lokasi}</p>
                 <p>{report.deskripsi}</p>
                 <p>Tingkat kerusakan: {report.tingkatKerusakan}</p>
                 <p>Status: {report.status}</p>
@@ -312,7 +313,6 @@ function MyReports() {
     </div>
   );
 }
-
 
 function ReporterProfile() {
   return (

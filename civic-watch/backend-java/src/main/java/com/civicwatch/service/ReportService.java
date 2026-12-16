@@ -47,14 +47,15 @@ public class ReportService {
         return repository.findById(id).orElse(null);
     }
 
-    public void updateStatus(String id, String status) {
-        DamageReportEntity report = findReportById(id);
+    public DamageReportEntity updateStatus(String id, String status) {
+    DamageReportEntity report = findReportById(id);
 
-        if (report == null) {
-            throw new IllegalArgumentException("Laporan tidak ditemukan.");
-        }
+    if (report == null) {
+        throw new IllegalArgumentException("Laporan tidak ditemukan.");
+    }
 
-        report.setStatus(status);
-        repository.save(report);
+    report.setStatus(status);
+
+    return repository.save(report);
     }
 }
