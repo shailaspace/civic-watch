@@ -14,7 +14,7 @@ import {
 
 import "./reporter.css";
 
-const API_URL = "http://localhost:8080/api";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function ReporterApp({ onLogout, user }) {
   const [page, setPage] = useState("dashboard");

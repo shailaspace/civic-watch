@@ -43,7 +43,7 @@ function AdminApp({ onLogout, user}) {
   const [mobileNav, setMobileNav] = useState(false);
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/reports")
+fetch(`${import.meta.env.VITE_API_URL}/reports`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Gagal mengambil data laporan.");
@@ -110,8 +110,7 @@ const historyReport = reports.find(r => r.id === historyId) || reports[0] || nul
   };
 const saveStatus = async () => {
   try {
-    const response = await fetch(
-      `http://localhost:8080/api/reports/${selected.id}/status`,
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, 
       {
         method: "PATCH",
         headers: {
@@ -252,7 +251,7 @@ function App() {
 
 async function handleLogin(email, password) {
   try {
-    const response = await fetch("http://localhost:8080/api/auth/login", {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/reports/${selected.id}/status`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -275,10 +274,11 @@ async function handleLogin(email, password) {
   }
 }
 
-  function handleLogout() {
-    localStorage.removeItem("userRole");
-    setRole(null);
-  }
+function handleLogout() {
+  localStorage.removeItem("userRole");
+  localStorage.removeItem("userData");
+  setRole(null);
+}
 
   if (showRegister) {
   return <Register onBack={() => setShowRegister(false)} />;
@@ -295,9 +295,11 @@ if (role === "reporter") {
   );
 }
 
-  if (role === "reporter") {
-    return <ReporterApp onLogout={handleLogout} />;
-  }
+if (role === "admin") {
+  const user = JSON.parse(localStorage.getItem("userData") || "null");
+
+  return <AdminApp onLogout={handleLogout} user={user} />;
+}
 
   return (
   <Login
