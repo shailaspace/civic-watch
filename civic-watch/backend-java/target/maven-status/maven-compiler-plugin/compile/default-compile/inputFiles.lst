@@ -1,9 +1,15 @@
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\App.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\CivicWatchApplication.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\config\PasswordConfig.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\AuthController.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\AuthRequest.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\AuthResponse.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\CreateReportRequest.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\HomeController.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\ReportController.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\controller\UpdateStatusRequest.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\entity\DamageReportEntity.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\entity\UserEntity.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\Admin.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\DamageReport.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\Facility.java
@@ -12,6 +18,8 @@ C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\Rep
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\StatusLog.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\model\User.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\repository\DamageReportRepository.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\repository\UserRepository.java
+C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\service\AdminAccountInitializer.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\service\AuthService.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\service\ReportManagementService.java
 C:\pbo_semester3\civic-watch\backend-java\src\main\java\com\civicwatch\service\ReportService.java

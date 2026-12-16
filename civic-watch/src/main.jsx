@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from "react";
+import Register from "./Register";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard, ClipboardList, Gauge, Flag, RefreshCw,
@@ -24,7 +25,7 @@ const statusClass = s => s === "Selesai" ? "done" : s === "Diproses" || s === "D
 const priority = score => score >= 80 ? "Tinggi" : score >= 50 ? "Sedang" : "Rendah";
 const dateLabel = "Data hingga 27 Nov 2026";
 
-function AdminApp({ onLogout }) {
+function AdminApp({ onLogout, user}) {
   const [page, setPage] = useState("dashboard");
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -107,11 +108,47 @@ const historyReport = reports.find(r => r.id === historyId) || reports[0] || nul
     updateReport(selected.id, { damage: +assessment.damage, impact: +assessment.impact, urgency: +assessment.urgency, score, note: assessment.note });
     alert("Penilaian berhasil disimpan.");
   };
-  const saveStatus = () => {
-    const hist = [{ status: newStatus === "Diproses" ? "Dalam Pengerjaan" : newStatus, date: `${statusDate}, 10:00`, actor: "Nama Admin", note: statusNote }, ...selected.history];
-    updateReport(selected.id, { status: newStatus, history: hist });
+const saveStatus = async () => {
+  try {
+    const response = await fetch(
+      `http://localhost:8080/api/reports/${selected.id}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          status: newStatus,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Gagal memperbarui status laporan.");
+    }
+
+    const updatedReport = await response.json();
+
+    const hist = [
+      {
+        status: newStatus === "Diproses" ? "Dalam Pengerjaan" : newStatus,
+        date: `${statusDate}, 10:00`,
+        actor: "Nama Admin",
+        note: statusNote,
+      },
+      ...selected.history,
+    ];
+
+    updateReport(selected.id, {
+      status: updatedReport.status,
+      history: hist,
+    });
+
     alert("Status laporan berhasil diperbarui.");
-  };
+  } catch (error) {
+    alert(error.message);
+  }
+};
 
   if (loading) return <p>Memuat laporan...</p>;
 
@@ -133,9 +170,14 @@ const historyReport = reports.find(r => r.id === historyId) || reports[0] || nul
           <h1>{pageTitle(page)}</h1>
           <p>{pageSubtitle(page)}</p>
         </div>
-        <div className="admin-pill"><span className="avatar">N</span><span>Nama Admin</span></div>
+        <div className="admin-pill">
+          <span className="avatar">
+            {user?.nama?.charAt(0).toUpperCase()}
+          </span>
+          <span>{user?.nama}</span>
+        </div>
       </header>
-      {page === "dashboard" && <Dashboard reports={reports} completed={completed} processing={processing} go={go} />}
+      {page === "dashboard" && <Dashboard reports={reports} completed={completed} processing={processing} go={go} user={user} />}
       {page === "reports" && <ReportsPage reports={filtered} search={search} setSearch={v => { setSearch(v); setPageNo(0) }} pageNo={pageNo} setPageNo={setPageNo} go={go} />}
       {page === "detail" && <DetailPage report={selected} go={go} />}
       {page === "priority" && <PriorityPage rows={priorityRows} high={high} medium={medium} low={low} filter={priorityFilter} setFilter={setPriorityFilter} sort={sortOrder} setSort={setSortOrder} go={go} />}
@@ -151,7 +193,7 @@ function pageTitle(p) { return ({ dashboard: "Dashboard", reports: "Semua Lapora
 function pageSubtitle(p) { return ({ dashboard: "Ringkasan seluruh laporan masuk", reports: "Daftar semua laporan kerusakan yang masuk", detail: "Jalan Berlubang · #LPR-0021", assessment: "Berikan penilaian tingkat kerusakan laporan", priority: "Skor dan kategori prioritas penanganan laporan", status: "Perbarui status penanganan laporan", history: "Lihat riwayat perubahan status laporan", statistics: "Ringkasan statistik dan perkembangan laporan" })[p] || "" }
 function StatCard({ label, value, tone = "" }) { return <div className="stat-card"><span>{label}</span><strong className={tone}>{value}</strong></div> }
 function Status({ value }) { return <span className={`status ${statusClass(value)}`}>{value}</span> }
-function Dashboard({ reports, completed, processing, go }) {
+function Dashboard({ reports, completed, processing, go, user }) {
   const recent = reports.slice(0, 4);
 
   const completedCount = reports.filter(
@@ -161,7 +203,8 @@ function Dashboard({ reports, completed, processing, go }) {
 const processingCount = reports.filter(
   r => String(r.status).toLowerCase().includes("proses")
 ).length;
-  return <><section className="welcome"><div><h2>Halo, [Nama]!</h2><p>Sambutan hangat, [Nama]! Pantau dan kelola laporan kerusakan hari ini.</p></div><button className="button white" onClick={() => go("reports")}>Lihat Semua Laporan</button></section>
+  return <><section className="welcome"><div><h2>Halo, {user?.nama || "Admin"}!</h2>
+  <p>Sambutan hangat, {user?.nama || "Admin"}!Pantau dan kelola laporan kerusakan hari ini.</p></div><button className="button white" onClick={() => go("reports")}>Lihat Semua Laporan</button></section>
   <div className="stats-grid">
   <StatCard label="Laporan" value={reports.length} tone="pink" />
   <StatCard label="Selesai" value={completedCount} tone="green" />
@@ -205,33 +248,63 @@ function App() {
   const [role, setRole] = useState(
     () => localStorage.getItem("userRole")
   );
+  const [showRegister, setShowRegister] = useState(false);
 
-  function handleLogin(email, password) {
-    if (email === "admin@lapor.com") {
-      localStorage.setItem("userRole", "admin");
-      setRole("admin");
-    } else if (email === "pelapor@lapor.com") {
-      localStorage.setItem("userRole", "reporter");
-      setRole("reporter");
-    } else {
-      alert("Akun tidak ditemukan.");
+async function handleLogin(email, password) {
+  try {
+    const response = await fetch("http://localhost:8080/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Email atau password salah.");
     }
+
+    localStorage.setItem("userRole", data.role.toLowerCase());
+    localStorage.setItem("userData", JSON.stringify(data));
+
+    setRole(data.role.toLowerCase());
+  } catch (error) {
+    alert(error.message);
   }
+}
 
   function handleLogout() {
     localStorage.removeItem("userRole");
     setRole(null);
   }
 
-  if (role === "admin") {
-    return <AdminApp onLogout={handleLogout} />;
+  if (showRegister) {
+  return <Register onBack={() => setShowRegister(false)} />;
   }
+
+if (role === "reporter") {
+  const user = JSON.parse(localStorage.getItem("userData") || "null");
+
+  return (
+    <ReporterApp
+      onLogout={handleLogout}
+      user={user}
+    />
+  );
+}
 
   if (role === "reporter") {
     return <ReporterApp onLogout={handleLogout} />;
   }
 
-  return <Login onLogin={handleLogin} />;
+  return (
+  <Login
+    onLogin={handleLogin}
+    onRegister={() => setShowRegister(true)}
+  />
+  );
 }
 
 createRoot(document.getElementById("root")).render(<App />);

@@ -1,11 +1,11 @@
 
 package com.civicwatch;
 
+import com.civicwatch.model.Admin;
 import com.civicwatch.model.DamageReport;
 import com.civicwatch.model.Facility;
 import com.civicwatch.model.Reporter;
 import com.civicwatch.model.User;
-import com.civicwatch.service.AuthService;
 import com.civicwatch.service.ReportValidator;
 
 public class App {
@@ -13,19 +13,14 @@ public class App {
     public static void main(String[] args) {
 
         try {
-            // Pengujian login
-            AuthService authService = new AuthService();
+            // Pengujian inheritance dan polymorphism
+            User user = new Reporter(
+                    "R001", "Pelapor", "pelapor@lapor.com", "pelapor123");
 
-            User user = authService.login(
-                    "pelapor@lapor.com", "pelapor123");
+            User admin = new Admin(
+                    "A001", "Administrator", "admin@lapor.com", "admin123");
 
-            System.out.println("Login berhasil!");
-            System.out.println("Nama: " + user.getNama());
-            System.out.println("Role: " + user.getRole());
-
-            User admin = authService.login(
-                    "admin@lapor.com", "admin123");
-
+            System.out.println("Role Pelapor: " + user.getRole());
             System.out.println("Role Admin: " + admin.getRole());
 
             // Pengujian laporan
@@ -51,8 +46,7 @@ public class App {
             System.out.println("\nLaporan berhasil divalidasi!");
             System.out.println("ID: " + report.getId());
             System.out.println("Fasilitas: " + facility.getNama());
-            System.out.println("Prioritas: "
-                    + report.calculatePriority());
+            System.out.println("Prioritas: " + report.calculatePriority());
 
             // Pengujian perubahan status
             report.setStatus("Diproses");

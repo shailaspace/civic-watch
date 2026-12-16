@@ -1,29 +1,59 @@
+
 package com.civicwatch.service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.UUID;
 
-import com.civicwatch.model.User;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
+import com.civicwatch.entity.UserEntity;
+import com.civicwatch.repository.UserRepository;
+
+@Service
 public class AuthService {
 
-    private final List<User> users = new ArrayList<>();
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService() {
-        users.add(new com.civicwatch.model.Admin(
-                "A001", "Administrator", "admin@lapor.com", "admin123"));
-
-        users.add(new com.civicwatch.model.Reporter(
-                "R001", "Pelapor", "pelapor@lapor.com", "pelapor123"));
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public User login(String email, String password) {
-        for (User user : users) {
-            if (user.login(email, password)) {
-                return user;
-            }
+    public UserEntity login(String email, String password) {
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Email atau password salah."));
+
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new IllegalArgumentException("Email atau password salah.");
         }
 
-        throw new IllegalArgumentException("Email atau password salah.");
+        return user;
+    }
+
+    public UserEntity register(String nama, String email, String password) {
+        if (nama == null || nama.isBlank()
+                || email == null || email.isBlank()
+                || password == null || password.length() < 8) {
+            throw new IllegalArgumentException(
+                    "Nama dan email wajib diisi. Password minimal 8 karakter."
+            );
+        }
+
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Email sudah terdaftar.");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setId(UUID.randomUUID().toString());
+        user.setNama(nama);
+        user.setEmail(email.trim().toLowerCase());
+        user.setPassword(passwordEncoder.encode(password));
+        user.setRole("REPORTER");
+
+        return userRepository.save(user);
     }
 }

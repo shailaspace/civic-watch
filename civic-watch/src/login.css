@@ -77,7 +77,7 @@
   font-size: 14px;
 }
 
-.login-card button {
+.login-card button[type="submit"] {
   width: 100%;
   margin-top: 28px;
   padding: 14px;
@@ -90,7 +90,7 @@
   cursor: pointer;
 }
 
-.login-card button:hover {
+.login-card button[type="submit"]:hover {
   background: #941747;
 }
 
@@ -98,4 +98,23 @@
   .login-card {
     padding: 28px 22px;
   }
+}
+
+.toggle-password {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+}
+
+.toggle-password:hover {
+  color: #1e293b;
+}
+
+.toggle-password svg {
+  width: 16px;
+  height: 16px;
 }

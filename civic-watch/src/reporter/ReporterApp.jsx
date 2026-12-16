@@ -6,14 +6,17 @@ import {
   ClipboardList,
   UserRound,
   LogOut,
-  MapPin,
   Clock,
   CheckCircle2,
   Menu,
   X
 } from "lucide-react";
 
-export default function ReporterApp({ onLogout }) {
+import "./reporter.css";
+
+const API_URL = "http://localhost:8080/api";
+
+export default function ReporterApp({ onLogout, user }) {
   const [page, setPage] = useState("dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
 
@@ -79,26 +82,61 @@ export default function ReporterApp({ onLogout }) {
           </div>
 
           <div className="reporter-account">
-            <div className="reporter-avatar">P</div>
-            <span>Nama Pelapor</span>
+            <div className="reporter-avatar">
+              {user?.nama?.charAt(0).toUpperCase() || "P"}
+            </div>
+            <span>{user?.nama || "Nama Pelapor"}</span>
           </div>
         </header>
 
-        {page === "dashboard" && <ReporterDashboard />}
-        {page === "create" && <CreateReport />}
-        {page === "reports" && <MyReports />}
-        {page === "profile" && <ReporterProfile />}
+        {page === "dashboard" && <ReporterDashboard user={user} />}
+        {page === "create" && <CreateReport user={user} />}
+        {page === "reports" && <MyReports user={user} />}
+        {page === "profile" && <ReporterProfile user={user} />}
       </main>
     </div>
   );
 }
 
-function ReporterDashboard() {
+
+// DASHBOARD PELAPOR
+function ReporterDashboard({ user }) {
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user?.email) {
+      setLoading(false);
+      return;
+    }
+
+    fetch(`${API_URL}/reports?email=${encodeURIComponent(user.email)}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data laporan.");
+        }
+        return response.json();
+      })
+      .then((data) => setReports(data))
+      .catch((error) => console.error(error))
+      .finally(() => setLoading(false));
+  }, [user?.email]);
+
+  const completed = reports.filter(
+    (r) => r.status === "Selesai"
+  ).length;
+
+  const processing = reports.filter(
+    (r) =>
+      r.status === "Diproses" ||
+      r.status === "Dalam Pengerjaan"
+  ).length;
+
   return (
     <div className="reporter-content">
       <section className="reporter-welcome">
         <div>
-          <h2>Halo, Nama Pelapor! 👋</h2>
+          <h2>Halo, {user?.nama || "Pelapor"}! 👋</h2>
           <p>
             Terima kasih telah berpartisipasi menjaga fasilitas umum.
             Mari bersama menciptakan lingkungan yang lebih baik.
@@ -108,59 +146,78 @@ function ReporterDashboard() {
         <div className="reporter-welcome-icon">!</div>
       </section>
 
-      <section className="reporter-stats">
-        <div className="reporter-stat-card">
-          <div className="reporter-stat-icon pink-bg">
-            <ClipboardList />
-          </div>
-          <div>
-            <p>Total Laporan</p>
-            <h2>3</h2>
-          </div>
-        </div>
+      {loading ? (
+        <p>Memuat data laporan...</p>
+      ) : (
+        <>
+          <section className="reporter-stats">
+            <div className="reporter-stat-card">
+              <div className="reporter-stat-icon pink-bg">
+                <ClipboardList />
+              </div>
+              <div>
+                <p>Total Laporan</p>
+                <h2>{reports.length}</h2>
+              </div>
+            </div>
 
-        <div className="reporter-stat-card">
-          <div className="reporter-stat-icon green-bg">
-            <CheckCircle2 />
-          </div>
-          <div>
-            <p>Laporan Selesai</p>
-            <h2>1</h2>
-          </div>
-        </div>
+            <div className="reporter-stat-card">
+              <div className="reporter-stat-icon green-bg">
+                <CheckCircle2 />
+              </div>
+              <div>
+                <p>Laporan Selesai</p>
+                <h2>{completed}</h2>
+              </div>
+            </div>
 
-        <div className="reporter-stat-card">
-          <div className="reporter-stat-icon orange-bg">
-            <Clock />
-          </div>
-          <div>
-            <p>Dalam Proses</p>
-            <h2>2</h2>
-          </div>
-        </div>
-      </section>
+            <div className="reporter-stat-card">
+              <div className="reporter-stat-icon orange-bg">
+                <Clock />
+              </div>
+              <div>
+                <p>Dalam Proses</p>
+                <h2>{processing}</h2>
+              </div>
+            </div>
+          </section>
 
-      <section className="reporter-panel">
-        <div className="reporter-panel-heading">
-          <div>
-            <h3>Laporan Terbaru</h3>
-            <p>Daftar laporan kerusakan yang telah kamu kirim.</p>
-          </div>
-        </div>
+          <section className="reporter-panel">
+            <div className="reporter-panel-heading">
+              <div>
+                <h3>Laporan Terbaru</h3>
+                <p>Daftar laporan yang telah dikirim.</p>
+              </div>
+            </div>
 
-        <div className="reporter-empty">
-          <ClipboardList size={35} />
-          <p>Belum ada data laporan yang ditampilkan.</p>
-        </div>
-      </section>
+            {reports.length === 0 ? (
+              <div className="reporter-empty">
+                <ClipboardList size={35} />
+                <p>Belum ada laporan.</p>
+              </div>
+            ) : (
+              reports.slice(0, 3).map((report) => (
+                <div className="reporter-stat-card" key={report.id}>
+                  <div>
+                    <h3>{report.namaFasilitas}</h3>
+                    <p>{report.lokasi}</p>
+                    <p>Status: {report.status}</p>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }
 
 
-function CreateReport() {
+// FORM BUAT LAPORAN
+function CreateReport({ user }) {
   const [formData, setFormData] = useState({
-    namaPelapor: "",
+    namaPelapor: user?.nama || "",
     namaFasilitas: "",
     lokasi: "",
     jenisFasilitas: "",
@@ -170,20 +227,25 @@ function CreateReport() {
 
   function handleChange(e) {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+
+    setFormData({
+      ...formData,
+      [name]: value
+    });
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:8080/api/reports", {
+      const response = await fetch(`${API_URL}/reports`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
           ...formData,
+          emailPelapor: user?.email,
           tingkatKerusakan: Number(formData.tingkatKerusakan)
         })
       });
@@ -195,7 +257,7 @@ function CreateReport() {
       alert("Laporan berhasil dikirim!");
 
       setFormData({
-        namaPelapor: "",
+        namaPelapor: user?.nama || "",
         namaFasilitas: "",
         lokasi: "",
         jenisFasilitas: "",
@@ -212,34 +274,62 @@ function CreateReport() {
     <div className="reporter-content">
       <section className="reporter-panel">
         <h3>Buat Laporan Kerusakan</h3>
+
         <p className="reporter-description">
           Lengkapi informasi kerusakan fasilitas umum di bawah ini.
         </p>
 
         <form className="report-form" onSubmit={handleSubmit}>
           <label>Nama Pelapor</label>
-          <input name="namaPelapor" value={formData.namaPelapor}
-            onChange={handleChange} placeholder="Masukkan nama" required />
+          <input
+            name="namaPelapor"
+            value={formData.namaPelapor}
+            readOnly
+          />
 
           <label>Nama Fasilitas</label>
-          <input name="namaFasilitas" value={formData.namaFasilitas}
-            onChange={handleChange} placeholder="Contoh: Lampu Jalan" required />
+          <input
+            name="namaFasilitas"
+            value={formData.namaFasilitas}
+            onChange={handleChange}
+            placeholder="Contoh: Lampu Jalan"
+            required
+          />
 
           <label>Lokasi</label>
-          <input name="lokasi" value={formData.lokasi}
-            onChange={handleChange} placeholder="Masukkan lokasi" required />
+          <input
+            name="lokasi"
+            value={formData.lokasi}
+            onChange={handleChange}
+            placeholder="Masukkan lokasi"
+            required
+          />
 
           <label>Jenis Fasilitas</label>
-          <input name="jenisFasilitas" value={formData.jenisFasilitas}
-            onChange={handleChange} placeholder="Contoh: Penerangan Jalan" required />
+          <input
+            name="jenisFasilitas"
+            value={formData.jenisFasilitas}
+            onChange={handleChange}
+            placeholder="Contoh: Penerangan Jalan"
+            required
+          />
 
           <label>Deskripsi Kerusakan</label>
-          <textarea name="deskripsi" value={formData.deskripsi}
-            onChange={handleChange} placeholder="Jelaskan kerusakan..." required />
+          <textarea
+            name="deskripsi"
+            value={formData.deskripsi}
+            onChange={handleChange}
+            placeholder="Jelaskan kerusakan..."
+            required
+          />
 
           <label>Tingkat Kerusakan</label>
-          <select name="tingkatKerusakan" value={formData.tingkatKerusakan}
-            onChange={handleChange} required>
+          <select
+            name="tingkatKerusakan"
+            value={formData.tingkatKerusakan}
+            onChange={handleChange}
+            required
+          >
             <option value="">Pilih tingkat kerusakan</option>
             <option value="1">1 - Sangat Ringan</option>
             <option value="2">2 - Ringan</option>
@@ -256,34 +346,34 @@ function CreateReport() {
 }
 
 
-
-function MyReports() {
+// LAPORAN SAYA
+function MyReports({ user }) {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/reports")
+    if (!user?.email) {
+      setLoading(false);
+      return;
+    }
+
+    fetch(`${API_URL}/reports?email=${encodeURIComponent(user.email)}`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Gagal mengambil data laporan.");
         }
         return response.json();
       })
-      .then((data) => {
-        setReports(data);
-      })
-      .catch((error) => {
-        console.error(error);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+      .then((data) => setReports(data))
+      .catch((error) => console.error(error))
+      .finally(() => setLoading(false));
+  }, [user?.email]);
 
   return (
     <div className="reporter-content">
       <section className="reporter-panel">
         <h3>Laporan Saya</h3>
+
         <p className="reporter-description">
           Pantau status laporan kerusakan yang telah kamu kirim.
         </p>
@@ -314,21 +404,31 @@ function MyReports() {
   );
 }
 
-function ReporterProfile() {
+
+// PROFIL PELAPOR
+function ReporterProfile({ user }) {
   return (
     <div className="reporter-content">
       <section className="reporter-panel">
         <h3>Profil Saya</h3>
+
         <p className="reporter-description">
           Informasi akun pelapor.
         </p>
-        <div className="reporter-empty">
-          <UserRound size={35} />
-          <p>Informasi profil akan ditambahkan pada langkah berikutnya.</p>
+
+        <div className="reporter-stat-card">
+          <div>
+            <p>Nama</p>
+            <h3>{user?.nama || "-"}</h3>
+
+            <p>Email</p>
+            <h3>{user?.email || "-"}</h3>
+
+            <p>Role</p>
+            <h3>{user?.role || "REPORTER"}</h3>
+          </div>
         </div>
       </section>
     </div>
   );
 }
-
-import "./reporter.css";
