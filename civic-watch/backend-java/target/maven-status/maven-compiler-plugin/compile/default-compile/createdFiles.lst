@@ -17,9 +17,11 @@ com\civicwatch\repository\UserRepository.class
 com\civicwatch\controller\UpdateStatusRequest.class
 com\civicwatch\service\ReportManagementService.class
 com\civicwatch\model\StatusLog.class
+com\civicwatch\config\CorsConfig$1.class
 com\civicwatch\service\ReportValidation.class
 com\civicwatch\model\Admin.class
 com\civicwatch\service\AdminAccountInitializer.class
+com\civicwatch\config\CorsConfig.class
 com\civicwatch\App.class
 com\civicwatch\controller\AuthResponse.class
 com\civicwatch\controller\AuthRequest.class
