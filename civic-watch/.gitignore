@@ -12,3 +12,4 @@ Thumbs.db
 *.class
 .properties
 application.properties
+**/target/
