@@ -30,22 +30,24 @@ public class AdminAccountInitializer implements CommandLineRunner {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
-
-    @Override
+   
+@Override
     public void run(String... args) {
-        if (userRepository.existsByEmail(adminEmail)) {
-            return;
-        }
+    UserEntity admin = userRepository.findByEmail(
+            adminEmail.trim().toLowerCase()
+    ).orElseGet(UserEntity::new);
 
-        UserEntity admin = new UserEntity();
-        admin.setId("ADMIN-001");
-        admin.setNama(adminName);
-        admin.setEmail(adminEmail.trim().toLowerCase());
-        admin.setPassword(passwordEncoder.encode(adminPassword));
-        admin.setRole("ADMIN");
+    admin.setId(
+            admin.getId() == null ? "ADMIN-001" : admin.getId()
+    );
+    admin.setNama(adminName);
+    admin.setEmail(adminEmail.trim().toLowerCase());
+    admin.setPassword(passwordEncoder.encode(adminPassword));
+    admin.setRole("ADMIN");
 
-        userRepository.save(admin);
+    userRepository.save(admin);
 
-        System.out.println("Akun Admin berhasil dibuat.");
-    }
+    System.out.println("Akun Admin berhasil dibuat atau diperbarui.");
+}
+
 }
