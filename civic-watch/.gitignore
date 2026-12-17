@@ -10,6 +10,4 @@ dist-ssr/
 .DS_Store
 Thumbs.db
 *.class
-.properties
-application.properties
 **/target/
