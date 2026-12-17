@@ -249,15 +249,19 @@ function App() {
   );
   const [showRegister, setShowRegister] = useState(false);
 
+
 async function handleLogin(email, password) {
   try {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/reports/${selected.id}/status`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/auth/login`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      }
+    );
 
     const data = await response.json();
 
@@ -273,6 +277,7 @@ async function handleLogin(email, password) {
     alert(error.message);
   }
 }
+
 
 function handleLogout() {
   localStorage.removeItem("userRole");

@@ -14,7 +14,10 @@ import com.civicwatch.service.AuthService;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://civic-watch-psi.vercel.app"
+})
 public class AuthController {
 
     private final AuthService authService;
