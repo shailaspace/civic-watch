@@ -108,9 +108,11 @@ const historyReport = reports.find(r => r.id === historyId) || reports[0] || nul
     updateReport(selected.id, { damage: +assessment.damage, impact: +assessment.impact, urgency: +assessment.urgency, score, note: assessment.note });
     alert("Penilaian berhasil disimpan.");
   };
+
 const saveStatus = async () => {
   try {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, 
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/reports/${selected.id}/status`,
       {
         method: "PATCH",
         headers: {
@@ -128,19 +130,8 @@ const saveStatus = async () => {
 
     const updatedReport = await response.json();
 
-    const hist = [
-      {
-        status: newStatus === "Diproses" ? "Dalam Pengerjaan" : newStatus,
-        date: `${statusDate}, 10:00`,
-        actor: "Nama Admin",
-        note: statusNote,
-      },
-      ...selected.history,
-    ];
-
     updateReport(selected.id, {
       status: updatedReport.status,
-      history: hist,
     });
 
     alert("Status laporan berhasil diperbarui.");
@@ -148,6 +139,7 @@ const saveStatus = async () => {
     alert(error.message);
   }
 };
+
 
   if (loading) return <p>Memuat laporan...</p>;
 
